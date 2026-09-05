@@ -1,24 +1,43 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import SiteHeader from "@/components/layout/SiteHeader";
+import HeroBoard from "./hero-board";
 
 const HeroSection = () => {
-    const navigate = useNavigate()
-    return (
-        <div className="flex flex-col items-center justify-center min-h-screen font-mono bg-linear-to-t from-black to-zinc-700 w-full py-20">
-            <h1 className="text-7xl font-bold text-white ">Chess</h1>
+  return (
+    <section className="relative isolate min-h-svh w-full overflow-x-clip">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_50%_at_70%_40%,rgb(93_153_72/0.16),transparent_55%)]" />
+      <SiteHeader />
 
-            <img src="./picture/hero-section.png" alt="hero-image" />
-            <div className="flex gap-4">
-                <button onClick={() => navigate("/game")} className="group cursor-pointer relative inline-flex h-12 bg-[#5d9948] items-center justify-center overflow-hidden rounded-md border border-green-200  px-6 font-medium text-white transition-all duration-100 [box-shadow:5px_5px_rgb(82_82_82)] active:translate-x-[3px] active:translate-y-[3px] active:[box-shadow:0px_0px_rgb(82_82_82)]">Play Chess</button>
-            </div>
-            <Link to={"https://github.com/faisal004/3d-chess"} target="_blank" className="fixed top-5 right-4 cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive">
-                <svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z" transform="scale(64)" fill="#ffff" />
-                </svg>
-            </Link>
-
-
+      <div className="relative mx-auto grid min-h-svh max-w-6xl items-center gap-10 px-5 pb-16 pt-24 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:gap-8 lg:pb-8 lg:pt-16">
+        <div className="flex max-w-xl flex-col items-center text-center lg:items-start lg:text-left">
+          <p className="reveal reveal-1 text-[11px] font-medium uppercase tracking-[0.22em] text-ivory-dim">
+            Real-time · 3D · Multiplayer
+          </p>
+          <h1 className="reveal reveal-2 mt-4 max-w-full font-display text-[2.35rem] leading-[1.08] tracking-tight text-ivory sm:text-6xl lg:text-[4.35rem] lg:leading-[0.98]">
+            Chess you can
+            <span className="italic text-ivory/80"> walk around.</span>
+          </h1>
+          <p className="reveal reveal-3 mt-5 max-w-md text-pretty text-base leading-relaxed text-ivory-dim sm:text-lg">
+            Sit down, get matched, and play live on a 3D board. No account. No
+            download.
+          </p>
+          <div className="reveal reveal-4 mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <Button asChild size="lg">
+              <Link to="/game">Play now</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <a href="#how-it-works">How it works</a>
+            </Button>
+          </div>
         </div>
-    );
+
+        <div className="reveal reveal-5 w-full lg:translate-y-6">
+          <HeroBoard />
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default HeroSection;

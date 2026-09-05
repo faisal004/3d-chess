@@ -1,12 +1,13 @@
 import HeroSection from "@/components/homePage/hero-section";
 import HowDoesWork from "@/components/homePage/how-does-work";
-import React from "react";
+import SiteFooter from "@/components/layout/SiteFooter";
 
-const HomePage: React.FC = () => {
+const HomePage = () => {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen w-full">
+    <div className="flex min-h-svh w-full flex-col bg-ink">
       <HeroSection />
       <HowDoesWork />
+      <SiteFooter />
     </div>
   );
 };

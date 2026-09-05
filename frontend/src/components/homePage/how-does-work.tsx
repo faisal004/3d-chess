@@ -1,110 +1,111 @@
-import { Users, Play, Clock, Zap, Globe } from 'lucide-react';
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+
+const steps = [
+  {
+    n: "01",
+    title: "Sit down",
+    body: "Hit play and join the queue. One click. You’re in.",
+  },
+  {
+    n: "02",
+    title: "Get matched",
+    body: "If someone is waiting, the game starts. If not, you wait — briefly.",
+  },
+  {
+    n: "03",
+    title: "Play live",
+    body: "Moves land on both boards at once. Orbit the table. Take the piece.",
+  },
+];
 
 const HowDoesWork = () => {
-    return (
-        <div className="bg-white py-20 px-6 w-full font-mono">
-            <div className="max-w-6xl mx-auto">
-                <div className="text-center mb-16">
-                    <h1 className="text-5xl font-bold mb-6 text-gray-900">
-                        How Does It Work?
-                    </h1>
-                    <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                        Experience the future of chess with our revolutionary 3D multiplayer platform powered by real-time WebSocket technology
-                    </p>
-                </div>
-
-                <div className="grid md:grid-cols-3 gap-8 mb-16">
-                    <div className="bg-gray-50 rounded-2xl p-8 border border-gray-200 hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
-                        <div className="bg-gray-800 w-16 h-16 rounded-full flex items-center justify-center mb-6 mx-auto">
-                            <Play className="w-8 h-8 text-white" />
-                        </div>
-                        <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">Click Play</h3>
-                        <p className="text-gray-600 text-center leading-relaxed">
-                            Hit the play button and instantly join our global queue system. Your journey into 3D chess begins with a single click.
-                        </p>
-                    </div>
-
-                    <div className="bg-gray-50 rounded-2xl p-8 border border-gray-200 hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
-                        <div className="bg-gray-700 w-16 h-16 rounded-full flex items-center justify-center mb-6 mx-auto">
-                            <Users className="w-8 h-8 text-white" />
-                        </div>
-                        <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">Smart Matching</h3>
-                        <p className="text-gray-600 text-center leading-relaxed">
-                            Our intelligent queue system instantly checks for available opponents. If someone's waiting, you're matched immediately!
-                        </p>
-                    </div>
-
-                    <div className="bg-gray-50 rounded-2xl p-8 border border-gray-200 hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
-                        <div className="bg-gray-900 w-16 h-16 rounded-full flex items-center justify-center mb-6 mx-auto">
-                            <Zap className="w-8 h-8 text-white" />
-                        </div>
-                        <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">Instant Game</h3>
-                        <p className="text-gray-600 text-center leading-relaxed">
-                            Game starts immediately when matched! Experience seamless real-time gameplay with zero lag through WebSocket technology.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="bg-gray-50 rounded-3xl p-10 border border-gray-200 mb-16">
-                    <div className="flex items-center justify-center mb-8">
-                        <Clock className="w-12 h-12 text-gray-900 mr-4" />
-                        <h2 className="text-3xl font-bold text-gray-900">Queue System</h2>
-                    </div>
-                    
-                    <div className="grid md:grid-cols-2 gap-8">
-                        <div className="space-y-6">
-                            <div className="flex items-start space-x-4">
-                                <div className="w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                                    <span className="text-white font-bold text-sm">1</span>
-                                </div>
-                                <div>
-                                    <h4 className="text-lg font-semibold text-gray-900 mb-2">Opponent Available</h4>
-                                    <p className="text-gray-600">When you click play and someone is already in the queue, you're instantly matched and the 3D chess battle begins!</p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-start space-x-4">
-                                <div className="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                                    <span className="text-white font-bold text-sm">2</span>
-                                </div>
-                                <div>
-                                    <h4 className="text-lg font-semibold text-gray-900 mb-2">Waiting Mode</h4>
-                                    <p className="text-gray-600">No one in queue? No problem! You'll wait comfortably while our system actively searches for your perfect opponent.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="bg-gray-100 rounded-2xl p-6 border border-gray-200">
-                            <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                                <Globe className="w-5 h-5 mr-2 text-gray-700" />
-                                Real-Time Features
-                            </h4>
-                            <ul className="space-y-3 text-gray-600">
-                                <li className="flex items-center">
-                                    <div className="w-2 h-2 bg-gray-800 rounded-full mr-3"></div>
-                                    WebSocket-powered instant communication
-                                </li>
-                                <li className="flex items-center">
-                                    <div className="w-2 h-2 bg-gray-700 rounded-full mr-3"></div>
-                                    Global player pool for faster matching
-                                </li>
-                                <li className="flex items-center">
-                                    <div className="w-2 h-2 bg-gray-600 rounded-full mr-3"></div>
-                                    Automatic reconnection handling
-                                </li>
-                                <li className="flex items-center">
-                                    <div className="w-2 h-2 bg-gray-500 rounded-full mr-3"></div>
-                                    Live move synchronization
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-          
-            </div>
+  return (
+    <section
+      id="how-it-works"
+      className="relative w-full scroll-mt-8 border-t border-ivory/8 px-5 py-24 sm:px-8 sm:py-28"
+    >
+      <div className="mx-auto max-w-6xl">
+        <div className="max-w-xl">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-ivory-dim">
+            The table
+          </p>
+          <h2 className="mt-3 font-display text-4xl tracking-tight text-ivory sm:text-5xl">
+            How a game begins
+          </h2>
+          <p className="mt-4 text-pretty text-lg leading-relaxed text-ivory-dim">
+            A short queue, a real opponent, a board you can turn in your hands.
+          </p>
         </div>
-    );
+
+        <ol className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-ivory/10 bg-ivory/10 sm:grid-cols-3">
+          {steps.map((step) => (
+            <li
+              key={step.n}
+              className="bg-ink-raised px-7 py-8 sm:px-8 sm:py-10"
+            >
+              <span className="font-display text-3xl text-forest">{step.n}</span>
+              <h3 className="mt-5 font-display text-2xl tracking-tight text-ivory">
+                {step.title}
+              </h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-ivory-dim">
+                {step.body}
+              </p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-16 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+          <div className="rounded-2xl border border-ivory/10 bg-ink-raised p-8 sm:p-10">
+            <h3 className="font-display text-2xl tracking-tight text-ivory">
+              The queue
+            </h3>
+            <div className="mt-8 grid gap-8 sm:grid-cols-2">
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-forest">
+                  Someone waiting
+                </p>
+                <p className="mt-2 text-[15px] leading-relaxed text-ivory-dim">
+                  You’re paired immediately. White and black are assigned, and
+                  the board is live.
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-ivory-dim">
+                  Empty table
+                </p>
+                <p className="mt-2 text-[15px] leading-relaxed text-ivory-dim">
+                  You hold the seat. The next player who sits down is yours.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <ul className="grid gap-3">
+            {[
+              "WebSocket moves — no refresh, no lag theater",
+              "Shared player pool for faster pairing",
+              "Reconnects if the line drops",
+            ].map((item) => (
+              <li
+                key={item}
+                className="flex items-start gap-3 rounded-xl border border-ivory/8 bg-ink-raised px-5 py-4 text-[15px] leading-snug text-ivory/85"
+              >
+                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-forest" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-16 flex justify-center">
+          <Button asChild size="lg">
+            <Link to="/game">Take a seat</Link>
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default HowDoesWork;

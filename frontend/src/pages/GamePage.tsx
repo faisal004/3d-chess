@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback, useRef, useMemo } from "react"
 import ChessBoard from "@/components/3d/chessBoard";
 import { Canvas } from "@react-three/fiber";
 import GameStatusPanel from "@/components/GameStatusPanel";
+import SiteHeader from "@/components/layout/SiteHeader";
 import { Chess, type Square } from "chess.js";
 import type { ChessMove, GameStatus, SocketMessage } from "@/types/type";
 
@@ -49,7 +50,7 @@ const GamePage: React.FC = () => {
           break;
         case OPPONENT_LEFT:
           setGameStatus("not-started");
-          setMessage("Your opponent has left the game , may be scared of your chess skills 😂😂😂");
+          setMessage("Your opponent left the table.");
           setPlayerColor(null);
           break;
         default:
@@ -139,9 +140,14 @@ const GamePage: React.FC = () => {
   const turn = gameRef.current.turn(); 
 
   return (
-    <div className="relative h-screen">
+    <div className="relative h-svh bg-ink">
+      <SiteHeader variant="game" />
+
       {bannerMessage && (
-        <div className="w-full z-50 h-20 text-2xl font-bold absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center bg-white/10 backdrop-blur-sm border-l-0 border-r-0 border border-white shadow-2xl text-white">
+        <div
+          role="status"
+          className="game-banner pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full border border-ivory/12 bg-ink/70 px-5 py-2 font-display text-lg tracking-tight text-ivory shadow-[0_12px_40px_-16px_rgb(0_0_0/0.7)] backdrop-blur-xl"
+        >
           {bannerMessage}
         </div>
       )}
@@ -157,7 +163,7 @@ const GamePage: React.FC = () => {
 
       <Canvas
         shadows
-        className="bg-linear-to-b from-black to-zinc-700"
+        className="bg-ink"
         camera={{ position: [10, 10, 10], fov: 20 }}
         style={{
           position: "fixed",
