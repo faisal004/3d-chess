@@ -82,6 +82,7 @@
   body {
     @apply bg-ink text-ivory font-sans antialiased;
     font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
   }
 
   ::selection {
@@ -110,15 +111,23 @@
   .reveal-3 { animation-delay: 140ms; }
   .reveal-4 { animation-delay: 190ms; }
   .reveal-5 { animation-delay: 240ms; }
+  .reveal-6 { animation-delay: 290ms; }
 
-  .hero-stage {
-    perspective: 1400px;
-    perspective-origin: 50% 20%;
+  .hero-shell::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    opacity: 0.18;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
   }
 
-  .hero-board {
-    transform: rotateX(58deg) rotateZ(-20deg);
-    transform-style: preserve-3d;
+  .hero-grid {
+    background-image: linear-gradient(rgb(243 239 228 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(243 239 228 / 0.035) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: linear-gradient(to bottom, black, transparent 78%);
   }
 
   .game-banner {
@@ -130,12 +139,6 @@
       opacity: 0;
       transform: translateY(-10px) scale(0.96);
     }
-  }
-}
-
-@media (max-width: 640px) {
-  .hero-board {
-    transform: rotateX(48deg) rotateZ(-12deg);
   }
 }
 
@@ -173,10 +176,6 @@
 
   .spin-fast {
     animation-duration: 1400ms;
-  }
-
-  .hero-board {
-    transform: none;
   }
 
   .game-banner {

@@ -35,7 +35,7 @@ const SiteHeader = ({ variant = "landing" }: SiteHeaderProps) => {
         className={
           isGame
             ? "pointer-events-auto"
-            : "mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8"
+            : "mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-5 sm:px-8"
         }
       >
         <Link
@@ -50,7 +50,7 @@ const SiteHeader = ({ variant = "landing" }: SiteHeaderProps) => {
         </Link>
 
         {!isGame && (
-          <nav className="flex items-center gap-2">
+          <nav className="flex items-center gap-1.5 rounded-xl border border-ivory/8 bg-ink/55 p-1 shadow-lg backdrop-blur-md">
             <Button variant="ghost" size="icon" asChild>
               <a
                 href="https://github.com/faisal004/3d-chess"
@@ -61,8 +61,8 @@ const SiteHeader = ({ variant = "landing" }: SiteHeaderProps) => {
                 <GitHubIcon />
               </a>
             </Button>
-            <Button asChild size="sm" className="px-3.5">
-              <Link to="/game">Play</Link>
+            <Button asChild size="sm" className="rounded-lg px-4">
+              <Link to="/game">Play now</Link>
             </Button>
           </nav>
         )}
