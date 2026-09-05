@@ -130,6 +130,42 @@
     mask-image: linear-gradient(to bottom, black, transparent 78%);
   }
 
+  .demo-square {
+    position: absolute;
+    left: 50%;
+    width: 12.5%;
+    height: 12.5%;
+    pointer-events: none;
+    background: rgb(243 239 228 / 0.22);
+  }
+
+  .demo-square-origin {
+    top: 75%;
+    animation: demo-origin 4.2s ease infinite;
+  }
+
+  .demo-square-target {
+    top: 50%;
+    opacity: 0;
+    animation: demo-target 4.2s ease infinite;
+  }
+
+  .demo-pawn {
+    position: absolute;
+    top: 75%;
+    left: 50%;
+    z-index: 2;
+    display: grid;
+    width: 12.5%;
+    height: 12.5%;
+    place-items: center;
+    color: #f7f3e8;
+    font-size: clamp(1.05rem, 4.6vw, 1.85rem);
+    line-height: 1;
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
+    animation: demo-pawn 4.2s var(--ease-in-out) infinite;
+  }
+
   .game-banner {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -151,6 +187,39 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes demo-pawn {
+  0%, 14% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  26%, 70% {
+    opacity: 1;
+    transform: translateY(-200%);
+  }
+  78% {
+    opacity: 0;
+    transform: translateY(-200%);
+  }
+  79% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  88%, 100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes demo-origin {
+  0%, 16%, 88%, 100% { opacity: 1; }
+  27%, 79% { opacity: 0; }
+}
+
+@keyframes demo-target {
+  0%, 20%, 78%, 100% { opacity: 0; }
+  28%, 70% { opacity: 1; }
 }
 
 @keyframes spin-fast {
@@ -181,5 +250,21 @@
   .game-banner {
     transition: opacity 160ms ease;
     transform: none;
+  }
+
+  .demo-pawn {
+    opacity: 1;
+    transform: translateY(-200%);
+    animation: none;
+  }
+
+  .demo-square-origin {
+    opacity: 0;
+    animation: none;
+  }
+
+  .demo-square-target {
+    opacity: 1;
+    animation: none;
   }
 }
