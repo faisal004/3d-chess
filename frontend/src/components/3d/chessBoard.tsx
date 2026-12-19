@@ -143,12 +143,12 @@ const ChessBoard: React.FC<ChessBoardProps & { arena: Arena }> = ({ board, onMov
                         handleSquareClick(row, col);
                     }}>
                         {desert ? (
-                            <mesh name="square surface" position={squarePos} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+                            <mesh key="desert-square" name="square surface" position={squarePos} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
                                 <planeGeometry args={[1, 1]} />
                                 <meshStandardMaterial color={squareColor} roughness={1} visible={highlight || canMoveTo} />
                             </mesh>
                         ) : (
-                            <mesh name="square surface" position={[squarePos[0], 0, squarePos[2]]} receiveShadow>
+                            <mesh key="classic-square" name="square surface" position={[squarePos[0], 0, squarePos[2]]} receiveShadow>
                                 <boxGeometry args={[1, CLASSIC_SURFACE * 2, 1]} />
                                 <meshStandardMaterial color={squareColor} roughness={0.82} />
                             </mesh>
