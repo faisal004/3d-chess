@@ -1,4 +1,4 @@
-import type { Piece, Square } from "chess.js";
+import type { Piece, PieceSymbol, Square } from "chess.js";
 import type { INIT_GAME, MOVE, OPPONENT_LEFT } from "./socket";
 
 export type GameStatus = "not-started" | "waiting-opponent" | "started";
@@ -12,7 +12,6 @@ export type SocketMessage = {
 export interface AnimatedPieceProps {
     from: Square;
     to: Square;
-    captured?: string | boolean;
     children: React.ReactNode;
 }
 
@@ -28,5 +27,7 @@ export type ChessBoardProps = {
 export type ChessMove = {
   from: Square;
   to: Square;
-  captured?: string;
+  piece: PieceSymbol;
+  captured?: PieceSymbol;
+  capturedAt?: Square;
 };

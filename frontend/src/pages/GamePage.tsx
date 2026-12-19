@@ -1,18 +1,43 @@
 import { useSocket } from "@/hooks/useSocket";
 import { INIT_GAME, MOVE, OPPONENT_LEFT } from "@/types/socket";
-import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import React, { useEffect, useLayoutEffect, useState, useCallback, useRef, useMemo } from "react";
 import ChessBoard from "@/components/3d/chessBoard";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
+import { PerspectiveCamera } from "three";
 import GameStatusPanel from "@/components/GameStatusPanel";
 import SiteHeader from "@/components/layout/SiteHeader";
-import { Chess, type Square } from "chess.js";
+import { Chess, type Move, type Square } from "chess.js";
 import type { ChessMove, GameStatus, SocketMessage } from "@/types/type";
 
 
 
 
+function BoardFraming() {
+  const camera = useThree((state) => state.camera);
+  const { width, height } = useThree((state) => state.size);
+
+  useLayoutEffect(() => {
+    if (camera instanceof PerspectiveCamera && height > 0) {
+      camera.zoom = Math.min(1, width / height / 1.45);
+      camera.updateProjectionMatrix();
+    }
+  }, [camera, width, height]);
+
+  return null;
+}
+
+function describeMove(move: Move): ChessMove {
+  return {
+    from: move.from,
+    to: move.to,
+    piece: move.piece,
+    captured: move.captured,
+    capturedAt: move.isEnPassant() ? `${move.to[0]}${move.from[1]}` as Square : undefined,
+  };
+}
+
 const GamePage: React.FC = () => {
-  const { socket, send, isConnected } = useSocket("https://threed-chess-hcan.onrender.com");
+  const { socket, send, isConnected } = useSocket(import.meta.env.VITE_CHESS_WS_URL ?? "https://threed-chess-hcan.onrender.com");
   const [gameStatus, setGameStatus] = useState<GameStatus>("not-started");
   const [playerColor, setPlayerColor] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -36,10 +61,7 @@ const GamePage: React.FC = () => {
               to: data.payload.to as Square 
             });
             if (moveResult) {
-              setLastMove({ 
-                from: data.payload.from as Square, 
-                to: data.payload.to as Square 
-              });
+              setLastMove(describeMove(moveResult));
               setLastFen(gameRef.current.fen());
             }
           }
@@ -98,6 +120,7 @@ const GamePage: React.FC = () => {
     if (socket && isConnected) {
       gameRef.current.reset();
       setLastFen(gameRef.current.fen());
+      setLastMove(null);
       send(JSON.stringify({ type: INIT_GAME }));
       setMessage(null);
       setGameStatus("waiting-opponent");
@@ -105,9 +128,6 @@ const GamePage: React.FC = () => {
   };
 
   const handleLocalMove = (move: { from: string; to: string }) => {
-    const targetSquare = gameRef.current.get(move.to as Square);
-    const captured = targetSquare ? targetSquare.type : undefined;
-    
     const moveResult = gameRef.current.move({
         from: move.from as Square,
         to: move.to as Square,
@@ -115,11 +135,7 @@ const GamePage: React.FC = () => {
     });
     
     if (moveResult) {
-        setLastMove({ 
-            from: move.from as Square, 
-            to: move.to as Square,
-            captured: captured
-        });
+        setLastMove(describeMove(moveResult));
         setLastFen(gameRef.current.fen());
         if (socket) {
             socket.send(JSON.stringify({ 
@@ -127,7 +143,7 @@ const GamePage: React.FC = () => {
                 payload: { 
                     from: move.from, 
                     to: move.to,
-                    captured: captured 
+                    captured: moveResult.captured
                 } 
             }));
         }
@@ -164,7 +180,7 @@ const GamePage: React.FC = () => {
       <Canvas
         shadows
         className="bg-ink"
-        camera={{ position: [10, 10, 10], fov: 20 }}
+        camera={{ position: [18.5, 18.5, 18.5], fov: 20 }}
         style={{
           position: "fixed",
           top: 0,
@@ -173,6 +189,7 @@ const GamePage: React.FC = () => {
           height: "100%",
         }}
       >
+        <BoardFraming />
         <ChessBoard board={board} onMove={handleLocalMove} getLegalMoves={getLegalMoves} gameStatus={gameStatus} playerColor={playerColor}  lastMove={lastMove}/>
       </Canvas>
     </div>
