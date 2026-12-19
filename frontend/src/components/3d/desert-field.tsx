@@ -2,6 +2,7 @@ import { Instance, Instances, Line } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useMemo, useRef } from "react";
 import { CircleGeometry, Color, Float32BufferAttribute, Group, PlaneGeometry, Shape, Vector2 } from "three";
+import { addSandRelief } from "./sand-surface";
 import DesertPalms from "./desert-palms";
 import DesertCamp from "./desert-camp";
 import { WindDust } from "./desert-dust";
@@ -44,8 +45,8 @@ function Sand() {
     mesh.rotateX(-Math.PI / 2);
     const positions = mesh.getAttribute("position");
     const colors = new Float32Array(positions.count * 3);
-    const low = new Color("#af7c4e");
-    const high = new Color("#d7aa70");
+    const low = new Color("#664331");
+    const high = new Color("#9f6d46");
     const color = new Color();
 
     for (let index = 0; index < positions.count; index++) {
@@ -55,8 +56,7 @@ function Sand() {
       positions.setY(index, y);
 
       const bands = Math.sin(x * 0.47 + z * 0.9 + Math.sin(x * 0.28) * 1.9);
-      const grains = Math.sin(x * 18.67 + z * 13.87) * Math.sin(z * 15.71 - x * 3.22);
-      color.lerpColors(low, high, 0.45 + Math.min(0.32, y * 0.2) + 0.14 * bands + 0.038 * grains);
+      color.lerpColors(low, high, 0.46 + Math.min(0.29, y * 0.16) + 0.098 * bands);
       color.toArray(colors, index * 3);
     }
     mesh.setAttribute("color", new Float32BufferAttribute(colors, 3));
@@ -66,7 +66,7 @@ function Sand() {
 
   return (
     <mesh name="sand terrain" geometry={geometry} receiveShadow>
-      <meshStandardMaterial vertexColors roughness={1} />
+      <meshStandardMaterial vertexColors roughness={0.94} onBeforeCompile={addSandRelief} />
     </mesh>
   );
 }
@@ -208,8 +208,8 @@ const camels = [
 export default function DesertField() {
   return (
     <>
-      <color attach="background" args={["#cba67e"]} />
-      <fog attach="fog" args={["#d8b289", 31, 69]} />
+      <color attach="background" args={["#39231c"]} />
+      <fog attach="fog" args={["#674637", 32, 65]} />
       <Sand />
       <Pond />
       <DesertPalms heightAt={terrainHeight} />

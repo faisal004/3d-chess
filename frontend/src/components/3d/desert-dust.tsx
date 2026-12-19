@@ -51,7 +51,7 @@ export function WindDust({ heightAt }: { heightAt: (x: number, z: number) => num
     <group name="wind dust">
       {drift.map((_, index) => (
         <sprite key={index} ref={(sprite) => { puffs.current[index] = sprite; }}>
-          <spriteMaterial map={dust} color="#ffdfad" opacity={0} transparent depthWrite={false} />
+          <spriteMaterial map={dust} color="#e0ad7d" opacity={0} transparent depthWrite={false} />
         </sprite>
       ))}
     </group>
@@ -97,7 +97,7 @@ export function MoveDust({ from, to, duration = 0.34 }: { from: Position; to: Po
     <group name="move dust">
       {trail.map((_, index) => (
         <sprite key={index} ref={(sprite) => { puffs.current[index] = sprite; }} visible={false}>
-          <spriteMaterial map={dust} color="#eac592" opacity={0} transparent depthWrite={false} />
+          <spriteMaterial map={dust} color="#d6a475" opacity={0} transparent depthWrite={false} />
         </sprite>
       ))}
     </group>

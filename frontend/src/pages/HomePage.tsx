@@ -1,15 +1,17 @@
+import ArenaCollection from "@/components/homePage/arena-collection";
 import HeroSection from "@/components/homePage/hero-section";
-import HowDoesWork from "@/components/homePage/how-does-work";
 import SiteFooter from "@/components/layout/SiteFooter";
+import SiteHeader from "@/components/layout/SiteHeader";
 
-const HomePage = () => {
-  return (
-    <div className="flex min-h-svh w-full flex-col bg-ink">
+const HomePage = () => (
+  <div className="min-h-dvh bg-[#17120f]">
+    <SiteHeader />
+    <main>
       <HeroSection />
-      <HowDoesWork />
-      <SiteFooter />
-    </div>
-  );
-};
+      <ArenaCollection />
+    </main>
+    <SiteFooter />
+  </div>
+);
 
 export default HomePage;

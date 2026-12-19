@@ -46,7 +46,8 @@ const fragmentShader = `
       displaced += piled * strength * (0.25 + 0.75 * specks);
     }
     float edge = 1.0 - smoothstep(3.57, 4.0, max(abs(p.x), abs(p.y)));
-    float density = 0.31 + 0.16 * pockets + 0.16 * step(0.91, specks);
+    float wisps = 0.5 + 0.5 * sin(p.x * 4.8 + p.y * 3.1 + sin(p.x * 3.6) * 1.6);
+    float density = 0.14 + 0.13 * wisps + 0.10 * pockets + 0.11 * step(0.94, specks);
     float alpha = edge * clamp(remaining * density + displaced * 0.18, 0.0, 0.49);
     gl_FragColor = vec4(mix(sand, berm, min(0.75, displaced)) * (0.94 + 0.1 * specks), alpha);
     #include <tonemapping_fragment>
@@ -61,8 +62,8 @@ export default function ArenaDust({ surface, sweep }: { surface: number; sweep: 
   const uniforms = useMemo(() => ({
     paths: { value: Array.from({ length: LAYERS }, () => new Vector4()) },
     dustState: { value: Array.from({ length: LAYERS }, () => new Vector2()) },
-    sand: { value: new Color("#e8c48c") },
-    berm: { value: new Color("#f1d29c") },
+    sand: { value: new Color("#ae7c51") },
+    berm: { value: new Color("#cc9a67") },
   }), []);
 
   useFrame(({ clock }) => {

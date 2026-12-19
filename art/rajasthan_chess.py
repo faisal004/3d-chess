@@ -18,6 +18,9 @@ PALETTE = {
     "Side Body": ("#edd4aa", 0.08, 0.43),
     "Side Shade": ("#ac714e", 0.10, 0.48),
     "Side Cloth": ("#883a30", 0.06, 0.72),
+    "Brocade": ("#7d3c2c", 0.13, 0.60),
+    "Antique Gold": ("#ae7840", 0.66, 0.34),
+    "Stone Trim": ("#c5a779", 0.08, 0.54),
     "Brass": ("#be9152", 0.62, 0.39),
     "Bone": ("#f7e1b8", 0.04, 0.38),
     "Camel Hide": ("#b7834e", 0.03, 0.67),
@@ -103,14 +106,14 @@ class Piece:
             poly.use_smooth = len(poly.vertices) == 4 and sides >= 12
         return obj
 
-    def tube(self, label, points, radii, finish):
+    def tube(self, label, points, radii, finish, axis_hint=(1, 0, 0)):
         # Ring planes follow the centerline, keeping the trunk and folds round.
         points = [Vector(path_point) for path_point in points]
         vertices = []
         sides = 10
         for index, (point, radius) in enumerate(zip(points, radii)):
             tangent = (points[min(index + 1, len(points) - 1)] - points[max(0, index - 1)]).normalized()
-            u = tangent.cross(Vector((1, 0, 0))).normalized()
+            u = tangent.cross(Vector(axis_hint)).normalized()
             v = tangent.cross(u)
             for side in range(sides):
                 theta = side * math.tau / sides
@@ -196,45 +199,175 @@ class Piece:
 
 def rook():
     p = Piece("Rook")
-    p.plinth(.422)
+    p.plinth(.432)
+    carved_plinth(p, .43)
+
+    p.loft("Elephant torso", [
+        ((0, .32, .46), (.123, .139)), ((0, .232, .492), (.204, .185)),
+        ((0, .112, .497), (.243, .198)), ((0, -.035, .497), (.23, .189)),
+        ((0, -.147, .518), (.19, .178)),
+    ], "Side Body", (0, 0, 1))
     for side in (-1, 1):
-        for y in (-.157, .163):
-            x = side * .154
-            p.taper("Column leg", (x, y, .139), (x * .94, y, .45), .071, .097, "Side Body")
-            p.taper("Anklet", (x, y, .178), (x, y, .198), .074, .074, "Brass")
-    p.oval("Elephant body", (0, .04, .473), (.244, .282, .201), "Side Body")
-    p.oval("Elephant head", (0, -.207, .531), (.161, .142, .165), "Side Body")
-    p.tube("Curled trunk", [(0, -.276, .501), (0, -.34, .462), (0, -.388, .391),
-                            (0, -.414, .317), (0, -.414, .247), (0, -.383, .212),
-                            (0, -.337, .216), (0, -.305, .241), (0, -.30, .271)],
-           [.083, .076, .061, .052, .047, .044, .037, .031, .027], "Side Body")
-    p.tube("Tail", [(0, .258, .47), (0, .313, .409), (.016, .324, .33), (.041, .315, .27)],
-           [.031, .023, .02, .017], "Side Shade")
+        for index, y in enumerate((-.173, .198)):
+            x = side * (.158 + .008 * index)
+            p.loft("Sculpted elephant leg", [
+                ((x, y, .143), (.072, .076)), ((x, y, .202), (.075, .08)),
+                ((x * 1.05, y+.019, .29), (.062, .07)),
+                ((x * .98, y+.008, .38), (.081, .086)),
+                ((x * .81, y, .475), (.103, .115)),
+            ], "Side Body")
+            for toe in (-1, 0, 1):
+                p.oval("Elephant toenail", (x + toe * .034, y - .069, .162),
+                       (.013, .014, .018), "Stone Trim")
+            p.taper("Gilt anklet", (x, y+.004, .194), (x, y+.005, .213), .076, .074, "Antique Gold")
+
+    p.loft("Elephant skull and cheeks", [
+        ((0, -.24, .397), (.104, .094)), ((0, -.249, .487), (.138, .106)),
+        ((0, -.219, .565), (.163, .128)), ((0, -.205, .628), (.139, .126)),
+        ((0, -.199, .68), (.078, .089)), ((0, -.202, .698), (.026, .05)),
+    ], "Side Body")
+    trunk = [(0, -.306, .539), (0, -.354, .499), (0, -.403, .432), (0, -.431, .36),
+             (0, -.439, .292), (0, -.419, .242), (0, -.384, .219), (0, -.34, .224),
+             (0, -.303, .25), (0, -.297, .288), (0, -.313, .308)]
+    p.tube("Raised curled trunk", trunk,
+           [.082, .079, .064, .052, .048, .043, .04, .035, .032, .028, .025], "Side Body")
+    for i, (width, y, z) in enumerate(((.054,-.417,.456),(.051,-.438,.424),(.045,-.455,.393),
+                                       (.041,-.469,.36),(.036,-.474,.33),(.032,-.477,.299))):
+        p.tube("Stone folds across the trunk", [
+            (-width, y+.019, z+.004), (-width*.55, y, z),
+            (0, y-.005, z-.004), (width*.55, y, z), (width, y+.019, z+.004),
+        ], [.0032, .004, .0045, .004, .0032], "Stone Trim")
+    p.oval("Trunk tip opening", (0, -.318, .313), (.018, .011, .011), "Stone Trim")
+    p.tube("Elephant tail", [(0, .299, .481), (.013, .347, .395), (.019, .342, .318), (.042, .305, .247)],
+           [.022, .017, .014, .011], "Stone Trim")
+    p.oval("Tail tuft", (.044, .302, .243), (.019, .026, .034), "Side Shade")
     for side in (-1, 1):
-        p.oval("Elephant ear", (side * .156, -.191, .53), (.101, .045, .141), "Side Body", side * -.27)
-        p.oval("Ear inset", (side * .17, -.225, .531), (.076, .027, .105), "Side Shade", side * -.27)
-        p.oval("Eye", (side * .101, -.317, .564), (.023, .013, .014), "Ink")
-        p.tube("Curved tusk", [(side * .087, -.288, .434), (side * .118, -.34, .4),
-                                (side * .148, -.403, .385), (side * .163, -.46, .407)],
-               [.039, .028, .018, .003], "Bone")
-        p.tube("Tusk band", [(side * .108, -.321, .414), (side * .12, -.345, .398)],
-               [.034, .03], "Brass")
-        p.block("Hanging saddlecloth", (side * .202, .039, .551), (.116, .331, .206), "Side Cloth", .028)
-        p.block("Saddlecloth border", (side * .245, .039, .46), (.035, .305, .027), "Brass")
-        for y in (-.070, .034, .138):
-            p.oval("Saddle bell", (side * .247, y, .435), (.024, .026, .033), "Brass")
-    p.oval("Forehead cloth", (0, -.281, .655), (.075, .05, .045), "Side Cloth")
-    p.oval("Forehead ornament", (0, -.321, .652), (.024, .016, .024), "Brass")
-    p.block("Howdah platform", (0, .045, .683), (.452, .432, .095), "Side Shade", .019)
-    p.block("Howdah molding", (0, .045, .719), (.464, .44, .031), "Brass")
-    for side in (-1, 1):
-        p.block("Howdah side rail", (side * .205, .045, .778), (.043, .397, .087), "Side Cloth")
-        p.block("Howdah end rail", (0, .045 + side * .182, .778), (.395, .045, .087), "Side Cloth")
-        for end in (-1, 1):
-            p.block("Square howdah turret", (side * .201, .045 + end * .18, .815),
-                    (.077, .077, .158), "Side Body")
-            p.block("Turret cap", (side * .201, .045 + end * .18, .895), (.087, .087, .027), "Brass")
+        p.loft("Broad folded ear", [
+            ((side*.166,-.198,.4),(.025,.031)), ((side*.203,-.184,.433),(.047,.047)),
+            ((side*.224,-.169,.491),(.076,.054)), ((side*.213,-.178,.553),(.084,.047)),
+            ((side*.179,-.192,.61),(.065,.031)), ((side*.14,-.197,.63),(.023,.024)),
+        ], "Side Body")
+        p.tube("Carved ear fold", [(side*.16,-.229,.597),(side*.219,-.217,.57),(side*.256,-.208,.539),
+                                  (side*.258,-.211,.504),(side*.226,-.224,.463),(side*.202,-.228,.432)],
+               [.008,.011,.013,.01,.008,.006], "Stone Trim")
+        p.oval("Eye socket relief", (side * .11, -.323, .558), (.042, .015, .025), "Stone Trim")
+        p.oval("Small dark elephant eye", (side * .116, -.339, .557), (.019, .008, .011), "Ink")
+        p.tube("Sculpted upper eyelid", [(side*.091,-.338,.555),(side*.111,-.35,.57),(side*.138,-.334,.564)],
+               [.004,.007,.004], "Side Body")
+        p.tube("Swept ivory tusk", [(side*.079,-.289,.453),(side*.119,-.338,.418),
+                                   (side*.158,-.403,.405),(side*.195,-.447,.419),
+                                   (side*.215,-.471,.448)], [.036,.03,.021,.012,.002], "Bone")
+        p.tube("Tusks with fired-gold bands", [(side*.135,-.363,.41),(side*.146,-.38,.408)],
+               [.029,.026], "Antique Gold")
+        p.loft("Heavy saddlecloth with shaped hem", [
+            ((side*.229,.047,.383),(.031,.118)),((side*.238,.045,.408),(.037,.174)),
+            ((side*.232,.045,.467),(.057,.193)),((side*.207,.045,.553),(.074,.2)),
+            ((side*.163,.049,.626),(.078,.188)),((side*.111,.05,.676),(.069,.15)),
+        ], "Brocade")
+        for z,y_edge,x_out in [(.424,.164,.266),(.447,.178,.28),(.609,.155,.241)]:
+            p.tube("Saddlecloth woven piping", [(side*x_out,.047-y_edge,z+.008),
+                                                (side*(x_out+.012),.047,z),
+                                                (side*x_out,.047+y_edge,z+.008)],
+                   [.007,.009,.007], "Antique Gold")
+        for y in (-.088,-.022,.044,.11,.176):
+            p.tube("Saddlecloth tassel cords", [(side*.253,y,.422),(side*.263,y,.391),(side*.251,y,.368)],
+                   [.006,.009,.007], "Antique Gold")
+            p.oval("Silk fringe", (side*.248,y,.365), (.014,.013,.023), "Antique Gold")
+            side_sprig(p, side, .282, y, .474, .066)
+        p.tube("Breast strap and cheek chain", [(side*.203,-.12,.594),(side*.18,-.24,.572),
+                                                (side*.133,-.301,.501),(side*.089,-.323,.466)],
+               [.016,.013,.01,.008], "Antique Gold")
+        for y,z in [(-.184,.553),(-.22,.525),(-.253,.496)]:
+            p.oval("Breast chain boss", (side*.181,y,z), (.019,.016,.017), "Antique Gold")
+
+    p.oval("Elephant forehead brocade", (0,-.3,.638), (.096,.071,.047), "Brocade")
+    p.tube("Gilt headcloth edging", [(-.081,-.336,.643),(-.044,-.367,.63),(0,-.375,.61),
+                                     (.044,-.367,.63),(.081,-.336,.643)],
+           [.01,.009,.011,.009,.01], "Antique Gold")
+    p.oval("Forehead medallion", (0,-.369,.643), (.032,.013,.027), "Antique Gold")
+    p.oval("Garnet headcloth stone", (0,-.381,.644), (.013,.008,.014), "Side Cloth")
+    p.block("Howdah carved teak deck", (0,.055,.677), (.413,.4,.06), "Side Shade", .014)
+    p.block("Howdah lower molding", (0,.055,.705), (.435,.42,.024), "Antique Gold", .009)
+    for facing in (-1,1):
+        y_face=.055+facing*.188
+        p.block("Howdah carved breastwork", (0,y_face,.744), (.388,.03,.076), "Brocade", .008)
+        p.block("Howdah side breastwork", (facing*.188,.055,.744), (.032,.389,.076), "Brocade", .008)
+        for step in range(5):
+            x = (step-2)*.071
+            p.oval("Howdah rail brass rosette", (x,y_face+facing*.018,.742), (.018,.007,.017), "Antique Gold")
+            p.oval("Howdah side rail brass rosette", (facing*.208,.055+x,.742), (.007,.016,.017), "Antique Gold")
+        for sign in (-1,1):
+            x=sign*.182
+            p.taper("Turned howdah column", (x,y_face,.775),(x,y_face,.984),.016,.013,"Antique Gold", 16)
+            for z in (.795,.958):
+                p.oval("Turned column capital", (x,y_face,z), (.025,.026,.016), "Antique Gold")
+        for axis in ("length", "width"):
+            arch = []
+            for i in range(43):
+                t = i / 42
+                at = -.182 + t * .364
+                shoulders = math.sin(t * math.pi) ** .67
+                z = .848 + .082 * shoulders + .0085 * math.sin(t * math.pi * 9) ** 2 * shoulders
+                point = (at, y_face + facing * .008, z) if axis == "length" else (facing * .192, .055 + at, z)
+                arch.append(point)
+            canopy_arch(p, arch, axis, facing)
+    p.block("Projecting canopy cornice", (0,.055,.983), (.453,.438,.031), "Antique Gold", .01)
+    p.loft("Fluted domed canopy", [
+        ((0,.055,1.0),(.206,.203)),((0,.055,1.03),(.191,.185)),
+        ((0,.055,1.079),(.135,.131)),((0,.055,1.11),(.075,.073)),
+        ((0,.055,1.121),(.018,.018)),
+    ], "Antique Gold")
+    for i in range(10):
+        angle=i*math.tau/10
+        p.tube("Raised canopy rib", [(r*math.cos(angle),.055+r*math.sin(angle),z) for r,z in
+                                    ((.204,1.013),(.187,1.045),(.133,1.09),(.074,1.116),(.019,1.13))],
+               [.007,.0065,.006,.005,.004], "Brass")
+    p.oval("Howdah dome finial", (0,.055,1.135), (.02,.019,.023), "Antique Gold")
+    p.taper("Finial point", (0,.055,1.146),(0,.055,1.177),.013,.002,"Brass")
     return p
+
+
+def canopy_arch(p, arch, axis, facing):
+    # A continuous pierced timber fascia behind the gilt edge molding.
+    offset = Vector((0, -facing * .018, 0) if axis == "length" else (-facing * .018, 0, 0))
+    vertices = [Vector(point) for point in arch] + [Vector((x,y,.977)) for x,y,z in arch]
+    count = len(vertices)
+    row = len(arch)
+    vertices += [point + offset for point in vertices]
+    faces = []
+    for index in range(row-1):
+        a, b = index, index+1
+        c, d = a+row, b+row
+        faces.extend([(a,b,d,c),(a+count,c+count,d+count,b+count),
+                      (a,a+count,b+count,b),(c,d,d+count,c+count)])
+    faces.extend([(0,row,row+count,count),(row-1,count-1,2*count-1,count+row-1)])
+    if (axis == "length" and facing > 0) or (axis == "width" and facing < 0):
+        faces = [tuple(reversed(face)) for face in faces]
+    mesh = bpy.data.meshes.new("Pierced howdah fascia")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new("Pierced howdah fascia", mesh)
+    p.collection.objects.link(obj)
+    mesh.materials.append(material("Antique Gold"))
+    p.tube("Raised edge around the cusped arch", arch, [.006] * len(arch), "Brass", axis_hint=(0, 0, 1))
+
+
+def carved_plinth(p, radius):
+    for i in range(16):
+        angle=i*math.tau/16
+        points=[]
+        for offset,z in [(-.082,.029),(-.058,.048),(0,.063),(.058,.048),(.082,.029)]:
+            points.append((radius*math.cos(angle+offset),radius*math.sin(angle+offset),z))
+        p.tube("Gilt lotus arch on plinth", points, [.004,.005,.006,.005,.004], "Antique Gold")
+
+
+def side_sprig(p, side, x, y, z, height):
+    p.tube("Embroidered vine stem", [(side*x,y-.021,z),(side*(x+.005),y,z+height*.48),
+                                    (side*(x-.008),y+.018,z+height)],
+           [.003,.0045,.003], "Antique Gold")
+    for i in range(3):
+        p.oval("Small gold leaf", (side*(x+.003),y+(-1)**i*.014,z+height*(.22+i*.21)),
+               (.006,.014,.008), "Antique Gold")
 
 
 def turban(p, top, scale=1, finish="Side Cloth"):
@@ -460,6 +593,7 @@ def bishop():
 def queen():
     p = Piece("Queen")
     p.plinth(.33)
+    carved_plinth(p, .333)
     for tier, (z, radius) in enumerate(((.139, .239), (.193, .223), (.228, .203))):
         p.taper("Layered lehenga hem", (0, 0, z), (0, 0, z + .033),
                 radius, radius - .021, "Side Cloth" if tier != 1 else "Side Shade", 32)
@@ -501,6 +635,9 @@ def queen():
         p.tube("Pearl necklace", [(side * .079, -.079, .841), (side * .064, -.104, .808),
                                   (side * .035, -.107, .778), (0, -.103, .771)],
                [.009, .01, .011, .012], "Bone")
+    for i in (-1, 0, 1):
+        front_ornament(p, i*.057, .177, .55, .055, 1)
+        front_ornament(p, i*.049, .146, .685, .054, 1)
     p.oval("Lotus pendant", (0, -.109, .755), (.028, .015, .031), "Brass")
     p.taper("Open lotus tiara band", (0, 0, 1.029), (0, 0, 1.069), .105, .125, "Brass")
     for i in range(8):
@@ -519,44 +656,126 @@ def queen():
 
 def king():
     p = Piece("King")
-    p.plinth(.36)
-    court_robe(p, 1.21, .217, .117, .184)
-    p.loft("Heavy ceremonial overcoat", [
-        ((0, .126, .183), (.182, .066)), ((0, .141, .405), (.177, .074)),
-        ((0, .119, .59), (.153, .092)), ((0, .097, .731), (.181, .105)),
-        ((0, .071, .829), (.187, .114)), ((0, .045, .909), (.116, .079)),
-    ], "Side Cloth")
-    for side in (-1, 1):
-        p.loft("Brocade coat panels", [
-            ((side * .116, -.079, .194), (.091, .05)), ((side * .11, -.084, .397), (.078, .055)),
-            ((side * .079, -.106, .658), (.058, .048)), ((side * .117, -.068, .868), (.069, .057)),
+    p.plinth(.365)
+    carved_plinth(p, .367)
+    for side in (-1,1):
+        p.oval("High royal boot", (side*.082,-.03,.184), (.059,.107,.046), "Side Shade")
+        p.taper("Decoratively chased greave", (side*.08,-.016,.165),(side*.078,.003,.378),
+                .052,.06,"Side Body")
+        p.tube("Boot piping", [(side*.084,-.09,.198),(side*.09,-.062,.285),(side*.087,-.063,.365)],
+               [.006,.008,.006],"Antique Gold")
+    p.loft("Tailored flared royal coat", [
+        ((0,.009,.238),(.186,.143)),((0,.013,.275),(.19,.142)),
+        ((0,.01,.403),(.155,.121)),((0,.003,.551),(.108,.098)),
+        ((0,.009,.713),(.153,.105)),((0,.012,.819),(.176,.116)),
+        ((0,.009,.892),(.107,.077)),
+    ], "Side Body")
+    p.loft("Heavy embroidered cloak", [
+        ((0,.15,.208),(.207,.054)),((0,.156,.271),(.207,.06)),
+        ((0,.151,.412),(.184,.064)),((0,.139,.591),(.156,.076)),
+        ((0,.104,.75),(.183,.11)),((0,.077,.833),(.194,.112)),
+        ((0,.039,.894),(.11,.087)),
+    ], "Brocade")
+    p.taper("Royal waist belt", (0,.002,.533),(0,.002,.566), .114,.114,"Side Shade", 24)
+    p.taper("Royal belt embossed edge", (0,.002,.555),(0,.002,.568),.118,.119,"Antique Gold", 24)
+    for facing in (-1,1):
+        for col in (-1,0,1):
+            for row in range(3):
+                x=.075*col
+                y=(.104 if facing<0 else .204) + (.012 if row==0 else 0)
+                front_ornament(p, x, facing*y, .318+row*.077, .05, facing)
+        for side in (-1,1):
+            y=facing*.116 if facing<0 else .203
+            p.tube("Royal robe trailing border", [(side*.177,y,.25),(side*.151,y,.399),
+                                                 (side*.101,y,.556),(side*.141,y*.85,.727)],
+                   [.012,.01,.009,.013], "Antique Gold")
+    for side in (-1,1):
+        p.loft("Rounded shoulder defense", [
+            ((side*.14,.01,.722),(.05,.085)),((side*.163,.017,.775),(.06,.102)),
+            ((side*.141,.015,.827),(.062,.098)),((side*.107,.014,.847),(.039,.071)),
         ], "Side Shade")
-        p.tube("Embroidered robe edge", [(side * .055, -.117, .224), (side * .071, -.125, .455),
-                                        (side * .039, -.158, .641), (side * .077, -.129, .813)],
-               [.013, .014, .016, .017], "Brass")
-        p.tube("Court necklace", [(side * .118, -.09, .887), (side * .073, -.137, .832),
-                                 (side * .04, -.155, .804), (0, -.152, .794)],
-               [.012, .012, .013, .015], "Bone")
-    p.oval("Royal sun clasp", (0, -.165, .78), (.048, .023, .049), "Brass")
-    p.oval("Royal sun enamel", (0, -.187, .78), (.022, .01, .022), "Side Cloth")
-    head(p, .978, 1.04)
-    p.oval("Tapered beard", (0, -.069, .913), (.061, .041, .051), "Ink")
-    turban(p, 1.192, 1.02)
-    p.taper("Royal turban diadem", (0, 0, 1.083), (0, 0, 1.12), .146, .142, "Brass")
-    p.oval("Raised jeweled turban crest", (0, -.118, 1.194), (.061, .039, .091), "Brass", -.14)
-    p.oval("Crest stone", (0, -.15, 1.196), (.034, .019, .047), "Side Cloth")
-    p.loft("Swept royal aigrette", [
-        ((0, -.101, 1.184), (.031, .018)), ((.025, -.084, 1.243), (.054, .022)),
-        ((.053, -.065, 1.319), (.05, .023)), ((.089, -.045, 1.385), (.029, .018)),
-        ((.122, -.022, 1.419), (.003, .009)),
-    ], "Side Cloth")
-    p.tube("Gilt aigrette spine", [(0, -.13, 1.183), (.022, -.111, 1.244), (.051, -.088, 1.319),
-                                  (.089, -.062, 1.381), (.121, -.024, 1.414)],
-           [.012, .012, .012, .009, .004], "Brass")
-    p.oval("Rear sun motif", (0, .166, .755), (.078, .019, .078), "Brass")
-    p.oval("Rear sun center", (0, .183, .755), (.053, .012, .054), "Side Shade")
-    p.oval("Rear sun inlay", (0, .192, .755), (.026, .009, .028), "Brass")
+        for z in (.753,.786,.816):
+            p.tube("Inlaid shoulder ribs", [(side*.109,-.08,z+.009),(side*.168,-.055,z),
+                                           (side*.2,.011,z-.013),(side*.177,.093,z+.005)],
+                   [.008,.009,.01,.007], "Antique Gold")
+        hand_y=-.139
+        p.tube("Bent royal sleeve", [(side*.134,-.001,.778),(side*.165,-.039,.673),
+                                    (side*.137,-.119,.616),(side*.059,hand_y,.646)],
+               [.052,.05,.04,.034], "Side Body")
+        p.tube("Metal embroidered cuff", [(side*.088,-.133,.632),(side*.059,hand_y,.646)],
+               [.042,.036], "Antique Gold")
+        p.oval("Folded regal hand", (side*.035,hand_y-.021,.653+side*.017), (.052,.045,.033), "Face")
+        p.tube("Pearled collar strand", [(side*.104,-.077,.873),(side*.077,-.112,.824),
+                                        (side*.043,-.123,.789),(0,-.123,.773)],
+               [.008,.01,.009,.01], "Antique Gold")
+        front_ornament(p, side*.057, -.115, .745, .059, -1)
+    p.oval("Royal necklace medallion", (0,-.133,.78), (.035,.012,.046), "Antique Gold")
+    p.oval("Necklace inset stone", (0,-.145,.781), (.018,.01,.023), "Side Cloth")
+    p.loft("Ceremonial sheathed sword", [
+        ((0,-.194,.182),(.012,.01)),((-.012,-.194,.239),(.031,.016)),
+        ((-.017,-.192,.37),(.035,.02)),((-.007,-.184,.519),(.027,.018)),
+        ((0,-.179,.60),(.028,.017)),
+    ], "Side Shade")
+    p.tube("Gold sheath edge", [(-.006,-.201,.193),(-.032,-.208,.29),(-.034,-.209,.415),
+                              (-.022,-.199,.541),(-.02,-.198,.593)],
+           [.008,.008,.008,.008,.011], "Antique Gold")
+    p.tube("Ceremonial cross guard", [(-.066,-.185,.609),(0,-.193,.599),(.066,-.185,.616)],
+           [.013,.017,.013], "Antique Gold")
+    p.taper("Ceremonial hilt", (0,-.187,.607),(0,-.181,.725),.021,.018,"Antique Gold", 16)
+    p.oval("Hilt pommel", (0,-.181,.731), (.026,.022,.022), "Brass")
+
+    p.loft("Maharaja neck and upright head", [
+        ((0,.001,.853),(.054,.054)),((0,-.002,.908),(.056,.057)),
+        ((0,-.029,.947),(.062,.066)),((0,-.025,.987),(.077,.074)),
+        ((0,-.014,1.033),(.081,.076)),((0,.001,1.078),(.066,.066)),
+        ((0,.005,1.105),(.048,.051)),
+    ], "Face")
+    p.loft("Subtle royal nose bridge", [
+        ((0,-.096,.993),(.016,.014)),((0,-.105,1.001),(.017,.015)),
+        ((0,-.095,1.022),(.011,.016)),((0,-.087,1.038),(.009,.012)),
+    ], "Face")
+    for side in (-1,1):
+        p.oval("Royal ear", (side*.078,-.014,.992), (.017,.027,.036), "Face")
+        p.oval("Small gold ear ring", (side*.084,-.026,.969), (.014,.013,.019), "Antique Gold")
+        p.oval("Carved royal brow", (side*.036,-.083,1.027), (.021,.01,.006), "Side Shade", side*.13)
+        p.oval("Royal eye", (side*.036,-.097,1.013), (.012,.007,.005), "Ink")
+        p.tube("Curled carved moustache", [(0,-.106,.983),(side*.026,-.103,.977),
+                                           (side*.046,-.093,.981),(side*.056,-.086,.994)],
+               [.008,.012,.009,.003],"Ink")
+    p.oval("Wrapped sculpted turban", (0,.009,1.119), (.13,.115,.108), "Brocade", -.32)
+    for row in range(7):
+        points=[]
+        for step in range(23):
+            theta=step*math.tau/22
+            s=1-abs(row-3)*.028
+            points.append((.124*s*math.cos(theta),.006+.108*s*math.sin(theta),
+                            1.071+row*.019+.027*math.cos(theta)+.018*math.sin(theta)))
+        p.tube("Raised diagonal turban fold", points, [.007]*len(points),
+               "Antique Gold" if row%3==0 else "Side Cloth")
+    p.oval("Rear gathered turban cloth", (0,.108,1.102), (.066,.061,.057), "Brocade", .2)
+    p.oval("Gold sarpech mount", (.034,-.111,1.157), (.038,.026,.072), "Antique Gold", -.23)
+    p.oval("Sarpech centerpiece", (.031,-.133,1.152), (.02,.009,.033), "Side Cloth", -.19)
+    p.loft("Royal upright jeweled plume", [
+        ((.042,-.108,1.164),(.022,.014)),((.061,-.095,1.214),(.039,.019)),
+        ((.076,-.072,1.277),(.028,.018)),((.073,-.051,1.33),(.02,.011)),
+        ((.066,-.047,1.373),(.004,.006)),
+    ], "Antique Gold")
+    p.tube("Plume inset line", [(.034,-.131,1.173),(.056,-.114,1.221),
+                                (.071,-.089,1.282),(.069,-.063,1.341)],
+           [.009,.008,.006,.004], "Brocade")
+    p.oval("Royal finial jewel", (.066,-.05,1.37), (.018,.017,.026), "Antique Gold")
+    p.oval("Rear sun ornament", (0,.231,.722), (.061,.011,.062), "Antique Gold")
+    p.oval("Rear sun dark stone", (0,.242,.722), (.038,.009,.039), "Side Shade")
     return p
+
+
+def front_ornament(p,x,y,z,height,facing):
+    p.tube("Raised floral brocade stem", [(x-.013,y,z),(x,y+facing*.006,z+height*.5),
+                                          (x+.01,y,z+height)],
+           [.003,.004,.003],"Antique Gold")
+    for side in (-1,1):
+        p.oval("Raised floral brocade leaf", (x+side*.015,y,z+height*(.57+side*.15)),
+               (.018,.006,.008),"Antique Gold", side*.43)
 
 
 def camel():

@@ -2,6 +2,7 @@ import { useGLTF } from "@react-three/drei";
 import type { Color, PieceSymbol } from "chess.js";
 import { useEffect, useMemo } from "react";
 import { Mesh, MeshStandardMaterial } from "three";
+import { finishShader, identifyFinish } from "./rajasthan-finishes";
 
 const models: Record<PieceSymbol, string> = {
   r: "rook",
@@ -15,7 +16,9 @@ const models: Record<PieceSymbol, string> = {
 const darkFinishes: Record<string, string> = {
   "Rajasthan Side Body": "#214a4e",
   "Rajasthan Side Shade": "#172a36",
-  "Rajasthan Side Cloth": "#286966",
+  "Rajasthan Side Cloth": "#28645f",
+  "Rajasthan Brocade": "#244b46",
+  "Rajasthan Stone Trim": "#325b5a",
 };
 
 type Model = PieceSymbol | "camel" | "fighter";
@@ -32,15 +35,16 @@ export default function RajasthanModel({ type, color }: { type: Model; color?: C
 
       const colorMaterial = (material: MeshStandardMaterial) => {
         const finish = color === "b" ? darkFinishes[material.name] : undefined;
-        if (!finish) return material;
-
         const existing = finishes.get(material);
         if (existing) return existing;
 
-        const tinted = material.clone();
-        tinted.color.set(finish);
-        finishes.set(material, tinted);
-        return tinted;
+        const sculpted = material.clone();
+        if (finish) sculpted.color.set(finish);
+        const surface = identifyFinish(material.name, type === "k" || type === "q");
+        sculpted.onBeforeCompile = finishShader(surface);
+        sculpted.customProgramCacheKey = () => surface;
+        finishes.set(material, sculpted);
+        return sculpted;
       };
 
       object.material = Array.isArray(object.material)
@@ -51,7 +55,7 @@ export default function RajasthanModel({ type, color }: { type: Model; color?: C
     });
 
     return { piece, finishes };
-  }, [scene, color]);
+  }, [scene, color, type]);
 
   useEffect(() => () => finishes.forEach((material) => material.dispose()), [finishes]);
 

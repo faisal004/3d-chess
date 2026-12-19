@@ -6,6 +6,8 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
 import GameStatusPanel from "@/components/GameStatusPanel";
 import SiteHeader from "@/components/layout/SiteHeader";
+import { useSearchParams } from "react-router-dom";
+import { getArena, playableArenas } from "@/lib/arenas";
 import { Chess, type Move, type Square } from "chess.js";
 import type { ChessMove, GameStatus, SocketMessage } from "@/types/type";
 
@@ -37,6 +39,8 @@ function describeMove(move: Move): ChessMove {
 }
 
 const GamePage: React.FC = () => {
+  const [params, setParams] = useSearchParams();
+  const arena = getArena(params.get("arena"));
   const { socket, send, isConnected } = useSocket(import.meta.env.VITE_CHESS_WS_URL ?? "https://threed-chess-hcan.onrender.com");
   const [gameStatus, setGameStatus] = useState<GameStatus>("not-started");
   const [playerColor, setPlayerColor] = useState<string | null>(null);
@@ -157,7 +161,24 @@ const GamePage: React.FC = () => {
 
   return (
     <div className="relative h-svh bg-ink">
-      <SiteHeader variant="game" />
+      <SiteHeader variant="game">
+        <select
+          aria-label="Arena"
+          className="pointer-events-auto max-w-44 rounded-md border border-ivory/15 bg-ink/90 px-3 py-2 text-sm text-ivory focus-visible:outline-2 focus-visible:outline-maple"
+          value={arena}
+          onChange={(event) => {
+            const next = new URLSearchParams(params);
+            if (event.target.value === "classic") next.set("arena", "classic");
+            else next.delete("arena");
+            setLastMove(null);
+            setParams(next, { replace: true });
+          }}
+        >
+          {Object.entries(playableArenas).map(([id, option]) => (
+            <option key={id} value={id}>{option.name}</option>
+          ))}
+        </select>
+      </SiteHeader>
 
       {bannerMessage && (
         <div
@@ -190,7 +211,7 @@ const GamePage: React.FC = () => {
         }}
       >
         <BoardFraming />
-        <ChessBoard board={board} onMove={handleLocalMove} getLegalMoves={getLegalMoves} gameStatus={gameStatus} playerColor={playerColor}  lastMove={lastMove}/>
+        <ChessBoard arena={arena} board={board} onMove={handleLocalMove} getLegalMoves={getLegalMoves} gameStatus={gameStatus} playerColor={playerColor}  lastMove={lastMove}/>
       </Canvas>
     </div>
   );
